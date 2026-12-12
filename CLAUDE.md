@@ -63,7 +63,9 @@ va online da solo in pochi secondi.
 - App Lead: al passaggio dal passo 1 al passo 2 il contatto va in Lead (Supabase `lead_dal_sito`, chiave anon pubblica, come
   il sito FitPoint): sede `fitpoint`, campagna "Sito · Carlo Cavallo Coach · Check gratuito · <servizio>", una volta per visita.
   Le risposte del questionario (salute ecc.) NON vanno in Lead: solo nel messaggio WhatsApp. Casella consenso obbligatoria,
-  campo trappola anti-spam `sito_web`. Repo app: `carlocavallopt01/lead`. Vittoria può chiamare questi contatti (deciso da
+  campo trappola anti-spam `sito_web`. Telefono controllato con `telefonoValido()` (stessa regola di fitpointactive.com e del
+  database di Lead: cellulare/fisso italiano o estero con +/00, niente numeri finti): se non va, il modulo non parte e mostra
+  «Scrivi un numero di cellulare valido (es. 333 123 4567)». Repo app: `carlocavallopt01/lead`. Vittoria può chiamare questi contatti (deciso da
   Carlo): il consenso dice "anche al telefono tramite un'assistente virtuale" e la privacy ha la sezione Vittoria. Le istruzioni
   di Vittoria per questi contatti (check con Carlo) sono in `api/richiama.js` del repo `sito-fitpointactive` (`daSitoCarlo`).
 - Privacy: `privacy.html` (servita come /privacy grazie a `cleanUrls` in `vercel.json`). Titolare indicato: FIT POINT ACTIVE

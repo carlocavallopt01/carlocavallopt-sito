@@ -617,7 +617,7 @@ form .link-btn:hover{transform:none;box-shadow:none;color:var(--accent)}
       <form id="lead-form" novalidate>
         <div id="passo1" class="passo1">
         <label>Nome e cognome<input name="nome" type="text" autocomplete="name" placeholder="Mario Rossi" required></label>
-        <label>Telefono<input name="telefono" type="tel" autocomplete="tel" placeholder="333 123 4567" required></label>
+        <label>Telefono<input name="telefono" type="tel" autocomplete="tel" inputmode="tel" placeholder="es. 333 123 4567" required></label>
         <label>Email<input name="email" type="email" autocomplete="email" placeholder="mario.rossi@email.it" required></label>
         <label>Obiettivo
           <select name="obiettivo">
@@ -734,6 +734,19 @@ function salvaInLead(dati){
   }).catch(function(){});
 }
 
+// Numero valido: cellulare italiano (3xx…), fisso italiano (0…) anche con +39/0039, oppure estero con + o 00.
+// Scarta i numeri finti (7 cifre uguali di fila, 1234567…). Stessa regola del sito fitpointactive.com e del database di Lead.
+function telefonoValido(t) {
+  var n = String(t || '').replace(/[\s.\-\/()]/g, '');
+  if (!/^\+?\d+$/.test(n)) return false;
+  if (n.charAt(0) === '+') n = '00' + n.slice(1);
+  if (n.indexOf('0039') === 0) n = n.slice(4);
+  else if (/^39(3\d{8,9}|0\d{5,10})$/.test(n)) n = n.slice(2);
+  else if (n.indexOf('00') === 0) return n.length >= 11 && n.length <= 17 && !/(\d)\1{6}/.test(n);
+  if (!/^(3[1-9]\d{7,8}|0\d{5,10})$/.test(n)) return false;
+  return !/(\d)\1{6}|1234567|2345678|3456789|9876543|8765432/.test(n);
+}
+
 function waLink(text){ return 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(text); }
 
 if (WHATSAPP) {
@@ -784,7 +797,7 @@ form.addEventListener('submit', function(e){
   function sbagliato(campo, testo){ errore.textContent = testo; errore.hidden = false; campo.focus(); }
   errore.hidden = true;
   if (f.nome.value.trim().length < 2) return sbagliato(f.nome, 'Scrivi il tuo nome e cognome.');
-  if (f.telefono.value.replace(/\D/g, '').length < 8) return sbagliato(f.telefono, 'Controlla il numero di telefono.');
+  if (!telefonoValido(f.telefono.value)) return sbagliato(f.telefono, 'Scrivi un numero di cellulare valido (es. 333 123 4567)');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.value.trim())) return sbagliato(f.email, "Controlla l'indirizzo email.");
   if (!f.consenso.checked) return sbagliato(f.consenso, "Per continuare spunta il consenso all'informativa privacy.");
   // Il contatto va subito nell'app Lead, anche se poi la persona non invia il messaggio WhatsApp (una volta per visita)
